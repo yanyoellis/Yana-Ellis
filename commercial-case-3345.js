@@ -7,7 +7,7 @@ const threeFourFiveEnglish = {
   scope: "Brand strategy · Visual identity · Art direction · UX/UI · Interaction design · Creative front-end · Localization",
   strapline: "An independent record store translated into a tactile digital experience.",
   links: [{ label: "33 & 45 — Independent Record Store", href: "https://3345.store" }],
-  images: ["assets/commercial-cases/3345/hero.webp"],
+  images: ["assets/commercial-cases/3345/hero.webp?v=9c281115"],
   sections: [
     ["Project Overview", "33 & 45 is a responsive digital record store for a small independent music business in Berlin. The concept brings the atmosphere of a physical shop into a web experience built around record sleeves, wooden crates, editorial stories and the ritual of listening.", "My scope covered brand strategy, visual identity, art direction, UX/UI design, interaction design, motion design, creative front-end direction and German/English localization. The public website is an in-development concept store: it demonstrates the catalogue and listening experience, while the commercial reservation service, online payment and trading infrastructure are explicitly not presented as finished systems."],
     ["Design Challenge & Objectives", "Traditional record commerce often makes discovery feel like a database search. The brief was to keep catalogue clarity while preserving the slower, tactile feeling of looking through a real independent record shop.", "The objectives were to establish a memorable identity, organize a catalogue without flattening it into generic product tiles, make genre discovery intuitive, create interactive browsing scenarios and connect exploration with listening, favourites, reservations and editorial context. The design needed to balance art direction with the practical tasks of finding, comparing and remembering a record."],
@@ -116,9 +116,9 @@ for (const [language, copy] of Object.entries(threeFourFiveLocalized)) {
   productCaseLocales["3345"][language] = { ...threeFourFiveEnglish, ...copy };
 }
 
-caseHeroImages["3345"] = ["assets/commercial-cases/3345/hero.webp"];
+caseHeroImages["3345"] = ["assets/commercial-cases/3345/hero.webp?v=9c281115"];
 caseMedia["3345"] = [
-  { section: 1, kind: "live", src: "assets/commercial-cases/3345/hero.webp", label: { en: "Published homepage visual", uk: "Візуал опублікованої головної сторінки", pl: "Opublikowany wizual strony głównej", ru: "Визуал опубликованной главной страницы", de: "Veröffentlichte Startseiten-Ansicht" } },
+  { section: 1, kind: "live", src: "assets/commercial-cases/3345/hero.webp?v=9c281115", label: { en: "Published homepage visual", uk: "Візуал опублікованої головної сторінки", pl: "Opublikowany wizual strony głównej", ru: "Визуал опубликованной главной страницы", de: "Veröffentlichte Startseiten-Ansicht" } },
   { section: 2, kind: "moodboard", src: "assets/commercial-cases/3345/workbench.webp", label: { en: "Record-store workbench and project atmosphere", uk: "Робоче місце магазину платівок та атмосфера проєкту", pl: "Stół roboczy sklepu i atmosfera projektu", ru: "Рабочее место магазина и атмосфера проекта", de: "Arbeitsplatz und Projektatmosphäre" } },
   { section: 3, kind: "moodboard", src: "assets/commercial-cases/3345/sleeve.webp", label: { en: "Sleeve, paper and material direction", uk: "Обкладинка, папір і матеріальний напрям", pl: "Okładka, papier i kierunek materiałowy", ru: "Обложка, бумага и материальное направление", de: "Cover, Papier und Materialrichtung" } },
   { section: 4, kind: "live", src: "assets/commercial-cases/3345/crates.webp", label: { en: "Crate browsing architecture", uk: "Архітектура перегляду ящиків", pl: "Architektura przeglądania skrzynek", ru: "Архитектура просмотра ящиков", de: "Architektur des Kisten-Browsings" } },
