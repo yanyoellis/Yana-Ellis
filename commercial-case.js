@@ -62,7 +62,8 @@ function renderCase() {
   }
 
   const fallbackTranslation = lang !== "en" && !productCaseLocales?.[id]?.[lang];
-  const project = lang === "en" ? base : (productCaseLocales?.[id]?.[lang] || base);
+  const translation = lang === "en" ? null : productCaseLocales?.[id]?.[lang];
+  const project = translation ? { ...base, ...translation } : base;
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-case-ui]").forEach((node) => { node.textContent = ui[node.dataset.caseUi] || caseUi.en[node.dataset.caseUi]; });
   document.querySelectorAll("[data-case-lang]").forEach((node) => node.classList.toggle("is-active", node.dataset.caseLang === lang));

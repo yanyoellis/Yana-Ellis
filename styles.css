@@ -642,6 +642,7 @@ button {
 .commercial-controls { margin-top:0; }
 .tone-warm .commercial-card-visual { background:linear-gradient(135deg,#3b3026,#0b0907); }.tone-stone .commercial-card-visual { background:linear-gradient(135deg,#33332e,#080808); }.tone-violet .commercial-card-visual { background:linear-gradient(135deg,#282237,#08070b); }.tone-green .commercial-card-visual { background:linear-gradient(135deg,#1d3129,#070a08); }.tone-orange .commercial-card-visual { background:linear-gradient(135deg,#4a2818,#0b0806); }.tone-blue .commercial-card-visual { background:linear-gradient(135deg,#1b2e42,#07090d); }.tone-olive .commercial-card-visual { background:linear-gradient(135deg,#303524,#080907); }
 .tone-paper .commercial-card-visual { background:linear-gradient(135deg,#3f352c,#0b0907); }
+.tone-neon .commercial-card-visual { background:linear-gradient(135deg,#303033,#08080a); }
 .conceptual-section { margin-top:112px; padding-top:0; }
 
  @media (max-width: 720px) { .commercial-section { padding-top:76px; }.commercial-heading { grid-template-columns:1fr; gap:24px; }.commercial-heading-side { width:100%; }.commercial-grid { grid-auto-columns:calc((100% - 12px) / 2); gap:18px 12px; }.commercial-card { flex-basis:auto; }.commercial-card-visual { aspect-ratio:4 / 5; min-height:0; }.commercial-mark { margin-top:54px; } }
