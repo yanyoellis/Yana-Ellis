@@ -26,7 +26,7 @@ function renderCaseImages(images, project, lang, id) {
   const label = ["vanta", "vetra"].includes(id)
     ? (lang === "uk" ? "екран цифрового продукту" : lang === "pl" ? "ekran produktu cyfrowego" : lang === "ru" ? "экран цифрового продукта" : lang === "de" ? "Bildschirm des digitalen Produkts" : "product interface screen")
     : (lang === "uk" ? "скриншот сайту" : lang === "pl" ? "zrzut strony" : lang === "ru" ? "скриншот сайта" : lang === "de" ? "Website-Screenshot" : "website screenshot");
-  return `<div class="case-images">${images.map((src, index) => `<figure><img src="${src}" alt="${project.name} ${label} ${index + 1}" loading="lazy"><figcaption>${project.name} · ${label} ${index + 1}</figcaption></figure>`).join("")}</div>`;
+  return `<div class="case-images">${images.map((src, index) => `<figure><img src="${src}" alt="${project.name} ${label} ${index + 1}" loading="${index === 0 ? "eager" : "lazy"}" fetchpriority="${index === 0 ? "high" : "auto"}"><figcaption>${project.name} · ${label} ${index + 1}</figcaption></figure>`).join("")}</div>`;
 }
 
 function renderSectionMedia(id, index, lang, project) {
@@ -80,3 +80,4 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCase();
   }));
 });
+
