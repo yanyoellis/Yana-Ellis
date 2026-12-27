@@ -5,3 +5,5 @@
 a,p,summary,.metric,.toc a{overflow-wrap:anywhere}.product,.table-wrap,.card{min-width:0}
 .distribution{display:flex;height:5px;margin-top:.5rem;overflow:hidden;border-radius:2px;background:var(--line)}.distribution span{display:block}.distribution .passed{background:var(--good)}.distribution .failed,.distribution .error{background:var(--bad)}.distribution .warning,.distribution .incomplete{background:var(--warn)}.distribution .skipped{background:#77786b}
 @media print{details::details-content{content-visibility:visible!important;display:block!important}}
+
+.bug-card{border-left:3px solid var(--warn);padding:1rem 1.25rem;background:var(--panel)}.bug-card figure{max-width:360px;margin-top:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);padding:1rem;border-radius:4px}pre code{font-size:.85rem}

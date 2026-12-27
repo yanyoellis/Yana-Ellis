@@ -32,6 +32,14 @@
     noir:['Case-file overlay and keyboard access','Вікно кейсу й доступ із клавіатури','Okno sprawy i dostęp z klawiatury','Окно кейса и доступ с клавиатуры','Fallakten-Dialog und Tastaturzugriff']
   };
   const langOrder = ['en','uk','pl','ru','de'];
+  const r = key => window.QA_REVIEW(key,lang);
+  const fmt = (key,value) => {
+    if(typeof value!=='number') return esc(value??'—');
+    if(key==='cumulative-layout-shift') return value.toFixed(3);
+    if(['performance','accessibility','best-practices','seo'].includes(key)) return Math.round(value)+' / 100';
+    if(key.endsWith('-paint')||key.endsWith('-time')||key==='speed-index') return Math.round(value)+' ms';
+    return String(Math.round(value));
+  };
   const overview={
     'on-off':['Custom neon signage studio with an interactive design configurator.','Студія неонових вивісок з інтерактивним конструктором.','Studio neonów z interaktywnym konfiguratorem.','Студия неоновых вывесок с интерактивным конструктором.','Neonstudio mit interaktivem Konfigurator.'],
     '3345':['Independent record store with a multilingual catalogue and editorial sections.','Музична крамниця з багатомовним каталогом і редакційними розділами.','Niezależny sklep płytowy z wielojęzycznym katalogiem i artykułami.','Независимый магазин пластинок с многоязычным каталогом и статьями.','Unabhängiger Plattenladen mit mehrsprachigem Katalog und Redaktion.'],
@@ -81,7 +89,7 @@
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('yana-ellis-language') || 'en';
   if (!languages[lang]) lang='en';
-  const t = k => (strings[lang].split('|')[keys.indexOf(k)] || strings.en.split('|')[keys.indexOf(k)] || k);
+  const t = k => ['bug','code','scroll'].includes(k) ? window.QA_REVIEW(k,lang) : (strings[lang].split('|')[keys.indexOf(k)] || strings.en.split('|')[keys.indexOf(k)] || k);
   const status = s => t(statusKeys[s] || 'unknown');
   const badge = s => '<span class="badge '+esc(s.toLowerCase())+'">'+esc(status(s))+'</span>';
   const f = id => esc((focus[id] || [id])[langOrder.indexOf(lang)] || (focus[id] || [id])[0]);
@@ -100,6 +108,8 @@
   };
   const impact = s => ['minor','moderate','serious','critical'].includes(s)?t(s):s;
   function guidance(rule) {
+    if(rule==='image-redundant-alt') return esc(r('altFix'));
+    if(rule==='landmark-unique') return esc(r('landmarkFix'));
     const groups = [
       [/contrast/,['Adjust foreground and background tokens, then rerun contrast checks.','Змініть кольори тексту й тла та повторіть перевірку.','Zmień kolory tekstu i tła, a następnie sprawdź kontrast.','Измените цвета текста и фона, затем повторите проверку контраста.','Text- und Hintergrundfarben anpassen und Kontrast erneut prüfen.']],
       [/name|label|alt|header/,['Provide a meaningful accessible name matching the visible label where applicable.','Додайте змістовну доступну назву, що відповідає видимому підпису.','Dodaj znaczącą nazwę dostępną zgodną z widoczną etykietą.','Добавьте содержательное доступное имя, соответствующее видимой подписи.','Aussagekräftigen zugänglichen Namen passend zur sichtbaren Beschriftung ergänzen.']],
@@ -112,7 +122,7 @@
   function projectPage(c) {
     const ps=c.products, checks=ps.flatMap(p=>p.checks), finds=ps.flatMap(p=>p.findings), funcs=ps.flatMap(p=>[...p.functional,...(p.localFunctional||[])]);
     const warnings=checks.filter(x=>x.status==='Warning').length;
-    const confirmed=finds.filter(x=>x.verified).length;
+    const confirmed=ps.reduce((n,p)=>n+(p.bugs||[]).length,0);
     const dates=ps.map(p=>p.date).filter(Boolean);
     let body='<header class="top"><a class="brand" href="../index.html">E / '+esc(t('portfolio'))+'</a><div class="tools">'+languageSelect()+'<button id="print">'+esc(t('print'))+'</button></div></header>';
     body+='<main class="page"><div class="eyebrow">ELLIS QA 2.0 · '+esc(t('report'))+' · v1.0</div><h1>'+esc(c.name)+'</h1><p class="lead">'+esc(overview[c.id]?.[langOrder.indexOf(lang)]||f(c.id))+'</p><div class="actions"><a href="'+esc(caseHref(c))+'">← '+esc(t('case'))+'</a><a href="../index.html">'+esc(t('portfolio'))+' ↗</a></div>';
@@ -122,36 +132,49 @@
     }
     body+=section('summary','summary','<div class="metrics">'+metric(ps.length,'runs')+metric(checks.length,'checks')+metric(funcs.length,'scenarios')+metric(finds.length,'findings')+metric(confirmed,'confirmed')+metric(warnings,'warnings')+'</div><p class="muted">'+esc(dates.join(' · '))+'</p>');
     body+='<div class="summary-notes"><p>'+f(c.id)+' · '+esc(t('scopeText'))+'</p>'+
-      '<p>'+esc(t('passed'))+' · '+funcs.filter(x=>x.status==='Passed').length+' / '+funcs.length+' · '+esc(t('confirmed'))+' · '+confirmed+'</p>'+
-      (finds.some(x=>x.verified)?'<p>'+esc(t('focus'))+' · '+finds.filter(x=>x.verified).map(x=>'<code>'+esc(x.rule)+'</code>').join(' · ')+'</p>':'')+'</div>';
+      '<p>'+esc(r('scenario'))+' · '+esc(t('passed'))+' '+funcs.filter(x=>x.status==='Passed').length+' / '+funcs.length+'</p>'+
+      '<p>'+esc(r('runNote'))+' '+esc(r('findingsNote'))+'</p><p>'+esc(r('confirmedNote'))+'</p></div>';
     body+='<nav class="toc" aria-label="'+esc(t('coverage'))+'">'+['scope','coverage','functional','accessibility','performance','evidence','limits'].map(x=>'<a href="#'+x+(['scope','limits'].includes(x)?'':'-'+ps[0].id)+'">'+esc(t(x))+'</a>').join('')+'</nav>';
     body+=section('scope','scope','<p><b>'+esc(t('focus'))+'</b> · '+f(c.id)+'</p><p>'+esc(t('scopeText'))+'</p><p>'+esc(t('manual'))+' · '+esc(t('reviewText'))+'</p>');
     for(const p of ps) {
       body+='<article class="product"><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.date)+' · ELLIS QA 2.0 · '+esc(p.runId)+'</p>';
-      body+=section('environment-'+p.id,'profile','<p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a></p><p>Windows · Playwright · axe-core · ELLIS QA 2.0 · '+esc(p.duration??'—')+' ms</p><p>'+esc(t('status'))+' · '+badge(p.status||'Incomplete')+'</p>');
-      body+=section('coverage-'+p.id,'coverage','<p>'+esc(t('checksText'))+'</p>'+table(['category','status','checks'],Object.entries(p.categories).map(([k,v])=>[esc(t(categoryKeys[k]||k)),Object.entries(v).map(([s,n])=>badge(s)+' × '+n).join(' ')+distribution(v),String(Object.values(v).reduce((a,b)=>a+b,0))])));
+      body+=section('environment-'+p.id,'profile','<p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a></p><p>Windows · Playwright · axe-core · ELLIS QA 2.0 · '+esc(p.duration??'—')+' ms</p><p>'+esc(r('run'))+' · '+badge(p.status||'Incomplete')+'</p>');
+      body+=section('coverage-'+p.id,'coverage','<p>'+esc(r('countsNote'))+'</p>'+table(['category','status','checks'],Object.entries(p.categories).map(([k,v])=>[esc(t(categoryKeys[k]||k)),Object.entries(v).map(([s,n])=>badge(s)+' × '+n).join(' ')+distribution(v),String(Object.values(v).reduce((a,b)=>a+b,0))])));
       body+=section('functional-'+p.id,'functional','<p>'+f(p.id)+'</p>'+table(['browser','assertion','result'],p.functional.map(x=>[esc(x.browser),esc(assertions[p.id]?.[langOrder.indexOf(lang)]||x.name||''),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')]))+
         (p.localFunctional?.length?'<p>'+esc(t('profile'))+' · localhost · Playwright</p>'+table(['browser','status'],p.localFunctional.map(x=>[esc(x.browser),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')])):'')+
         (p.studio?.status?'<p>ELLIS QA 2.0 · Automation Studio · '+badge(p.studio.status)+'</p>':''));
-      body+=section('responsive-'+p.id,'responsive',table(['browser','viewport','http','overflow','images'],p.profiles.map(x=>[esc(x.browser+' '+(x.version||'')),esc(x.width+' × '+x.height),esc(x.http??'—'),x.complete?esc(t(x.overflow?'yes':'no')):badge('Incomplete')+(x.reason?'<br><code>'+esc(x.reason)+'</code>':''),x.complete?esc(x.images+' / '+x.brokenImages):'—'])));
+      body+=section('responsive-'+p.id,'responsive','<p>'+esc(r('layout'))+' · '+esc(r(p.layoutAssessment==='issue'?'layoutIssue':'layoutOK'))+'</p>'+
+        table(['browser','viewport','http','overflow','scroll','images'],p.profiles.map(x=>[esc(x.browser+' '+(x.version||'')),esc(x.width+' × '+x.height),esc(x.http??'—'),x.complete?esc(t(x.overflow?'yes':'no')):badge('Incomplete')+(x.reason?'<br><code>'+esc(x.reason)+'</code>':''),x.scrollWidth!=null?esc(x.scrollWidth+' px'):'—',x.complete?esc(x.images+' / '+x.brokenImages):'—'])));
+      for(const bug of p.bugs||[]){
+        if(bug.type!=='horizontal-overflow')continue;
+        body+=section('bug-'+p.id,'bug','<div class="bug-card"><p><b>'+esc(bug.id)+'</b> · '+esc(r('severity'))+' · '+esc(r('severityValue'))+'</p>'+
+          '<p><b>'+esc(r('environment'))+'</b> · '+esc(r('bugEnv'))+'</p><h3>'+esc(r('steps'))+'</h3><ol>'+r('bugSteps').split(' ~').map(x=>'<li>'+esc(x.trim())+'</li>').join('')+'</ol>'+
+          '<p><b>'+esc(r('expected'))+'</b> · '+esc(r('bugExpected'))+'</p><p><b>'+esc(r('actual'))+'</b> · '+esc(r('bugActual'))+'</p>'+
+          '<p><b>'+esc(r('retest'))+'</b> · '+esc(r('bugRetest'))+'</p><p><a href="../tests/responsive.spec.cjs">Playwright · ONOFF-RESP-001</a></p><figure><button class="zoom" data-src="'+esc(bug.evidence)+'"><img loading="lazy" src="'+esc(bug.evidence)+'" alt="'+esc(r('bug'))+'"></button><figcaption>Chromium · 360 × 800</figcaption></figure></div>');
+      }
+      if(p.id==='on-off'&&p.review?.interaction){
+        body+=section('assertion-'+p.id,'code','<p>'+esc(r('codeNote'))+'</p><pre><code>'+esc(window.QA_COLOR_ASSERTION)+'</code></pre>'+
+          table(['browser','result'],p.review.interaction.map(x=>[esc(x.browser),badge(x.assertion)]))+
+          '<p><a href="../tests/portfolio.spec.cjs">Playwright · portfolio.spec.cjs</a></p>');
+      }
       body+=section('accessibility-'+p.id,'accessibility','<p>'+esc(t('reviewText'))+'</p>'+ (p.findings.length?table(['rule','impact','elements','fix'],p.findings.map(x=>['<code>'+esc(x.rule)+'</code>',esc(impact(x.impact)),esc(x.nodes),guidance(x.rule)])):'<p>'+esc(t('none'))+'</p>')+'<details><summary>'+esc(t('reproduce'))+'</summary><p>ELLIS QA 2.0 → Chromium → Laptop / Mobile → axe-core. '+esc(t('retest'))+'.</p></details>');
-      for(const x of p.findings.filter(x=>x.verified)){
-        body+='<details open><summary>'+esc(t('confirmed'))+' · <code>'+esc(x.rule)+'</code></summary><p>'+esc(t('reproduce'))+' · Chromium · 1440 × 900 · <code>'+esc(x.target)+'</code></p>'+
+      for(const x of p.findings.filter(x=>x.reproduced)){
+        body+='<details open><summary>'+esc(r('manual'))+' · <code>'+esc(x.rule)+'</code></summary><p>'+esc(t('reproduce'))+' · Chromium · 1440 × 900 · <code>'+esc(x.target)+'</code></p>'+
           (x.contrast?'<p>'+esc(t('metric'))+' · '+esc(x.contrast.contrastRatio)+':1 · '+esc(x.contrast.fgColor)+' / '+esc(x.contrast.bgColor)+' · '+esc(x.contrast.expectedContrastRatio)+'</p>':'')+
           '<p>'+esc(t('fix'))+' · '+guidance(x.rule)+'</p><p>'+esc(t('retest'))+' · axe-core</p></details>';
       }
-      let perf=p.lighthouse?'<p>'+esc(t('lab'))+' · Lighthouse '+esc(p.lighthouse.version)+' · n='+p.lighthouse.repeats+'</p>'+table(['metric','score'],Object.entries({...p.lighthouse.scores,...p.lighthouse.metrics}).map(([k,v])=>['<code>'+esc(k)+'</code>',esc(v)])):'<p>Lighthouse · '+esc(t('notMeasured'))+'</p>';
+      let perf=p.lighthouse?'<p>'+esc(t('lab'))+' · Lighthouse '+esc(p.lighthouse.version)+' · n='+p.lighthouse.repeats+'</p>'+table(['metric','score'],Object.entries({...p.lighthouse.scores,...p.lighthouse.metrics}).map(([k,v])=>['<code>'+esc(k)+'</code>',fmt(k,v)])):'<p>Lighthouse · '+esc(t('notMeasured'))+'</p>';
       if(p.timing?.navigation?.length) perf+='<p>Playwright · '+esc(t('profile'))+' 1440 × 900 · n=1</p>'+table(['metric','result'],[
-        ['DOMContentLoaded (ms)',esc(p.timing.navigation[0].domContentLoadedEventEnd)],
-        ['load (ms)',esc(p.timing.navigation[0].loadEventEnd)],
-        [esc(t('requests')),esc(p.timing.requests)],[esc(t('transfer'))+' (bytes)',esc(p.timing.transferBytes)]
+        ['DOMContentLoaded (ms)',esc(Math.round(p.timing.navigation[0].domContentLoadedEventEnd||0)+' ms')],
+        ['load (ms)',esc(Math.round(p.timing.navigation[0].loadEventEnd||0)+' ms')],
+        [esc(t('requests')),esc(p.timing.requests)],[esc(t('transfer'))+' (bytes)',esc(p.timing.transferBytes+' B')]
       ]);
       body+=section('performance-'+p.id,'performance',perf);
       if(p.seo && !p.seo.error){
         const fields=['title','description','canonical','robots','openGraph','twitter','structuredData','hreflang'];
         body+=section('seo-'+p.id,'seo','<p>HTML · HTTP '+esc(p.seo.http)+' · H1: '+esc(p.seo.h1)+'</p>'+table(['metric','result'],fields.map(k=>['<code>'+esc(k)+'</code>',esc(t(p.seo[k]?'yes':'no'))])));
       }
-      body+=section('network-'+p.id,'network','<p>'+esc(t('networkText'))+'</p>'+table(['browser','events','blocked'],p.profiles.map(x=>[esc(x.browser+' · '+x.size),esc(x.events),esc(x.blocked)])));
+      body+=section('network-'+p.id,'network','<p>'+esc(t('networkText'))+'</p><p><b>'+esc(r('networkReview'))+'</b> · '+esc(r(p.review?.network==='cloudflare-policy-blocked'?'networkPolicy':'networkUnknown'))+'</p>'+table(['browser','events','blocked'],p.profiles.map(x=>[esc(x.browser+' · '+x.size),esc(x.events),esc(x.blocked)])));
       body+=section('evidence-'+p.id,'evidence','<p>'+esc(t('visualText'))+'</p><div class="shots">'+p.screenshots.map(x=>'<figure><button class="zoom" data-src="'+esc(x.src)+'"><img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(p.name+' '+x.viewport)+'"></button><figcaption>'+esc(x.browser+' · '+x.width+' × '+x.height+' · '+x.timestamp)+(x.type==='Local source capture'?' · '+esc(t('profile'))+' · localhost':'')+'</figcaption></figure>').join('')+'</div>');
       body+=section('recommendations-'+p.id,'recommendations',p.findings.length?'<ol>'+p.findings.map(x=>'<li><code>'+esc(x.rule)+'</code> — '+guidance(x.rule)+'</li>').join('')+'</ol>':'<p>'+esc(t('manual'))+'</p>');
       body+='<details><summary>'+esc(t('methods'))+'</summary>'+table(['source','status','result'],p.checks.map(x=>[esc(x.name),badge(x.status),esc(x.actual||'—')]))+'</details></article>';

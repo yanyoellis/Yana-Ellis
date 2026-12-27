@@ -26,3 +26,18 @@ Report data originates from ELLIS QA 2.0 runs and separate Playwright and
 Lighthouse executions. Accessibility findings are automated observations pending
 manual review. Form submissions, authentication, payments and live data changes
 are excluded. See each report for measured coverage and limitations.
+
+## Interpreting the results
+
+The ELLIS run status is an aggregate of automated checks. Coverage counts every
+individual ELLIS check, including skipped checks and accessibility rules.
+Interaction scenarios, distinct accessibility rules, affected elements and
+reviewed defects are separate units. Repeated axe detection alone does not
+establish a confirmed defect.
+
+The ON/OFF report includes ONOFF-RESP-001, reproduced in three Chromium runs at
+360 × 800 with a 374 px document width. The linked responsive test is marked
+as an expected failure until the issue is fixed. An unexpected pass signals
+that the expectation should be reviewed. The colour interaction source is in
+tests/portfolio.spec.cjs. Network observations are limited by the read-only
+audit policy, which blocked a Cloudflare challenge XHR during the retest.

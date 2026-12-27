@@ -24,7 +24,7 @@
     const c=window.QA_DATA?.find(x=>x.id===id);
     if(c){
       const total=c.products.reduce((n,p)=>n+p.checks.length,0);
-      const bugs=c.products.reduce((n,p)=>n+p.findings.filter(f=>f.verified).length,0);
+      const bugs=c.products.reduce((n,p)=>n+(p.bugs||[]).length,0);
       const detail=document.createElement('p');
       const statuses={en:{Passed:'Passed',Failed:'Failed',Warning:'Warning'},uk:{Passed:'Пройдено',Failed:'Помилка',Warning:'Попередження'},pl:{Passed:'Zaliczono',Failed:'Niepowodzenie',Warning:'Ostrzeżenie'},ru:{Passed:'Пройдено',Failed:'Ошибка',Warning:'Предупреждение'},de:{Passed:'Bestanden',Failed:'Fehlgeschlagen',Warning:'Warnung'}};
       const state=c.products.map(p=>(statuses[lang]||statuses.en)[p.status]||p.status).join(', ');
@@ -66,7 +66,7 @@
       if(footer)new MutationObserver(syncInline).observe(footer,{childList:true,subtree:true});
     }
     if(!window.QA_DATA){
-      const data=document.createElement('script');data.src=new URL('data.js',base).href;data.onload=render;document.head.append(data);
+      const data=document.createElement('script');data.src=new URL('data.js?v=20261227-review',base).href;data.onload=render;document.head.append(data);
     }
     document.querySelectorAll('[data-case-lang]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,0)));
     window.addEventListener('storage',render);
