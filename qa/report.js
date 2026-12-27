@@ -153,7 +153,8 @@
     for(const p of ps) {
       body+='<article class="product"><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.date)+' · ELLIS QA 2.0 · '+esc(p.runId)+'</p>';
       body+=section('environment-'+p.id,'profile','<p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a></p><p>Windows · Playwright · axe-core · ELLIS QA 2.0 · '+esc(p.duration??'—')+' ms</p>');
-      body+=section('coverage-'+p.id,'coverage','<p>'+esc(r('countsNote'))+'</p>'+table(['category','status','checks'],Object.entries(p.categories).map(([k,v])=>[esc(t(categoryKeys[k]||k)),Object.entries(v).map(([s,n])=>badge(s)+' × '+n).join(' ')+distribution(v),String(Object.values(v).reduce((a,b)=>a+b,0))])));
+      body+=section('coverage-'+p.id,'coverage','<p>'+esc(r('countsNote'))+'</p>'+table(['category','status','checks'],Object.entries(p.categories).map(([k,v])=>[esc(t(categoryKeys[k]||k)),Object.entries(v).map(([s,n])=>badge(s)+' × '+n).join(' ')+distribution(v),String(Object.values(v).reduce((a,b)=>a+b,0))]))+
+        (p.id==='on-off'&&p.bugs?.some(b=>b.type==='horizontal-overflow')?'<p class="summary-notes"><b>'+esc(t('responsive'))+'</b> · '+esc(r('coverageResponsive'))+' <a href="#bug-on-off">'+esc(r('bug'))+' →</a></p>':''));
       body+=section('functional-'+p.id,'functional','<p>'+f(p.id)+'</p>'+table(['browser','assertion','result'],p.functional.map(x=>[esc(x.browser),esc(assertions[p.id]?.[langOrder.indexOf(lang)]||x.name||''),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')]))+
         (p.localFunctional?.length?'<p>'+esc(t('profile'))+' · localhost · Playwright</p>'+table(['browser','status'],p.localFunctional.map(x=>[esc(x.browser),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')])):'')+
         (p.studio?.status?'<p>ELLIS QA 2.0 · Automation Studio · '+badge(p.studio.status)+'</p>':''));
