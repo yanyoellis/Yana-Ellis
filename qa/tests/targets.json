@@ -1,0 +1,87 @@
+[
+  {
+    "id": "on-off",
+    "url": "https://on-off.best",
+    "scope": "/"
+  },
+  {
+    "id": "3345",
+    "url": "https://3345.store",
+    "scope": "/"
+  },
+  {
+    "id": "seve-deve",
+    "url": "https://sevedeve.shop",
+    "scope": "/"
+  },
+  {
+    "id": "maria",
+    "url": "https://bymariaapartments.com/",
+    "scope": "/"
+  },
+  {
+    "id": "arced-1",
+    "url": "https://arcedtile.ca",
+    "scope": "/"
+  },
+  {
+    "id": "arced",
+    "url": "https://arcedconstruction.ca",
+    "scope": "/"
+  },
+  {
+    "id": "atelier-aureline",
+    "url": "https://yanaellis.com/projects/atelier-aureline/index.html",
+    "scope": "/projects/atelier-aureline/"
+  },
+  {
+    "id": "ellis-olfactory-office",
+    "url": "https://yanaellis.com/projects/ellis-olfactory-office/index.html",
+    "scope": "/projects/ellis-olfactory-office/"
+  },
+  {
+    "id": "lucent-dentistry",
+    "url": "https://yanaellis.com/projects/lucent-dentistry/index.html",
+    "scope": "/projects/lucent-dentistry/"
+  },
+  {
+    "id": "novahq",
+    "url": "https://yanaellis.com/projects/novahq/index.html",
+    "scope": "/projects/novahq/"
+  },
+  {
+    "id": "ellis-bank",
+    "url": "https://yanaellis.com/projects/ellis-bank/index.html",
+    "scope": "/projects/ellis-bank/"
+  },
+  {
+    "id": "lvl-home",
+    "url": "https://yanaellis.com/projects/lvl-home/index.html",
+    "scope": "/projects/lvl-home/"
+  },
+  {
+    "id": "tavola-nostra",
+    "url": "https://yanaellis.com/projects/tavola-nostra/index.html",
+    "scope": "/projects/tavola-nostra/"
+  },
+  {
+    "id": "aeternum",
+    "url": "https://yanaellis.com/projects/aeternum/index.html",
+    "scope": "/projects/aeternum/"
+  },
+  {
+    "id": "pelagea",
+    "url": "https://yanaellis.com/projects/pelagea/index.html",
+    "scope": "/projects/pelagea/"
+  },
+  {
+    "id": "crt-terminal",
+    "url": "https://yanaellis.com/projects/crt-terminal/index.html",
+    "scope": "/projects/crt-terminal/"
+  },
+  {
+    "id": "noir",
+    "url": "https://yanaellis.com/projects/noir/index.html",
+    "scope": "/projects/noir/"
+  }
+]
