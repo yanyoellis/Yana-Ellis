@@ -95,7 +95,7 @@
   const esc = x => String(x ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('yana-ellis-language') || 'en';
   if (!languages[lang]) lang='en';
-  const t = k => ['bug','code','scroll'].includes(k) ? window.QA_REVIEW(k,lang) : (strings[lang].split('|')[keys.indexOf(k)] || strings.en.split('|')[keys.indexOf(k)] || k);
+  const t = k => ['bug','code','scroll','reports'].includes(k) ? window.QA_REVIEW(k,lang) : (strings[lang].split('|')[keys.indexOf(k)] || strings.en.split('|')[keys.indexOf(k)] || k);
   const status = s => t(statusKeys[s] || 'unknown');
   const badge = s => '<span class="badge '+esc(s.toLowerCase())+'">'+esc(status(s))+'</span>';
   const f = id => esc((focus[id] || [id])[langOrder.indexOf(lang)] || (focus[id] || [id])[0]);
@@ -137,6 +137,14 @@
       return body+'</main>';
     }
     body+=section('summary','summary','<div class="metrics">'+metric(ps.length,'runs')+metric(checks.length,'checks')+metric(funcs.length,'scenarios')+metric(finds.length,'findings')+metric(confirmed,'confirmed')+metric(warnings,'warnings')+'</div><p class="muted">'+esc(t('date'))+' · '+esc(dates.map(dateLabel).join(' · '))+'</p>');
+    body+='<div class="summary-notes">'+ps.map(p=>{
+      const failed=p.checks.filter(x=>['Failed','Error'].includes(x.status));
+      const categories=[...new Set(failed.map(x=>x.category))];
+      return '<p><b>'+esc(p.name)+' · '+esc(r('run'))+'</b> '+badge(p.status||'Incomplete')+
+        (failed.length?' · '+esc(r('failedChecks'))+' '+failed.length+' · '+categories.map(k=>esc(t(categoryKeys[k]||k))).join(', '):'')+'</p>'+
+        (failed.length?'<details><summary>'+esc(t('methods'))+'</summary><ul>'+failed.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul></details>':'')+
+        ((p.bugs||[]).length?'<p><a href="#bug-'+esc(p.id)+'">'+esc(r('bug'))+' →</a></p>':'');
+    }).join('')+'</div>';
     body+='<div class="summary-notes"><p>'+f(c.id)+' · '+esc(t('scopeText'))+'</p>'+
       '<p>'+esc(r('scenario'))+' · '+esc(t('passed'))+' '+funcs.filter(x=>x.status==='Passed').length+' / '+funcs.length+'</p>'+
       '<p>'+esc(r('runNote'))+' '+esc(r('findingsNote'))+'</p><p>'+esc(r('confirmedNote'))+'</p></div>';
@@ -144,7 +152,7 @@
     body+=section('scope','scope','<p><b>'+esc(t('focus'))+'</b> · '+f(c.id)+'</p><p>'+esc(t('scopeText'))+'</p><p>'+esc(t('manual'))+' · '+esc(t('reviewText'))+'</p>');
     for(const p of ps) {
       body+='<article class="product"><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.date)+' · ELLIS QA 2.0 · '+esc(p.runId)+'</p>';
-      body+=section('environment-'+p.id,'profile','<p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a></p><p>Windows · Playwright · axe-core · ELLIS QA 2.0 · '+esc(p.duration??'—')+' ms</p><p>'+esc(r('run'))+' · '+badge(p.status||'Incomplete')+'</p>');
+      body+=section('environment-'+p.id,'profile','<p><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">'+esc(p.url)+'</a></p><p>Windows · Playwright · axe-core · ELLIS QA 2.0 · '+esc(p.duration??'—')+' ms</p>');
       body+=section('coverage-'+p.id,'coverage','<p>'+esc(r('countsNote'))+'</p>'+table(['category','status','checks'],Object.entries(p.categories).map(([k,v])=>[esc(t(categoryKeys[k]||k)),Object.entries(v).map(([s,n])=>badge(s)+' × '+n).join(' ')+distribution(v),String(Object.values(v).reduce((a,b)=>a+b,0))])));
       body+=section('functional-'+p.id,'functional','<p>'+f(p.id)+'</p>'+table(['browser','assertion','result'],p.functional.map(x=>[esc(x.browser),esc(assertions[p.id]?.[langOrder.indexOf(lang)]||x.name||''),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')]))+
         (p.localFunctional?.length?'<p>'+esc(t('profile'))+' · localhost · Playwright</p>'+table(['browser','status'],p.localFunctional.map(x=>[esc(x.browser),badge(x.status)+(x.reason?'<br><code>'+esc(x.reason)+'</code>':'')])):'')+
@@ -190,7 +198,7 @@
     return body;
   }
   function portfolio() {
-    return '<header class="top"><span class="brand">E / ELLIS QA</span>'+languageSelect()+'</header><main class="page"><div class="eyebrow">ELLIS QA 2.0</div><h1>'+esc(t('portfolio'))+'</h1><div class="metrics">'+metric(data.length,'report')+metric(data.reduce((n,c)=>n+c.products.length,0),'runs')+metric(data.flatMap(c=>c.products).reduce((n,p)=>n+p.checks.length,0),'checks')+'</div><div class="filters"><input id="search" type="search" placeholder="'+esc(t('search'))+'" aria-label="'+esc(t('search'))+'"><select id="filter" aria-label="'+esc(t('category'))+'"><option value="">'+esc(t('all'))+'</option><option value="web">'+esc(t('functional'))+'</option><option value="design">'+esc(t('design'))+'</option></select></div><div class="cards">'+data.map(c=>'<article class="card" data-kind="'+(c.products.length?'web':'design')+'" data-name="'+esc(c.name.toLowerCase())+'"><p class="eyebrow">'+esc(lang==='en'?c.category:t(c.products.length?'functional':'design'))+'</p><h2>'+esc(c.name)+'</h2><p>'+f(c.id)+'</p><p class="muted">'+caseDate(c) || esc(t('design'))+'</p><div class="actions"><a href="'+esc(c.id+'/index.html')+'">'+esc(t('open'))+' ↗</a><a href="../'+esc(c.casePath)+'">'+esc(t('case'))+'</a></div></article>').join('')+'</div><p id="empty" hidden>'+esc(t('noResults'))+'</p></main>';
+    return '<header class="top"><span class="brand">E / ELLIS QA</span>'+languageSelect()+'</header><main class="page"><div class="eyebrow">ELLIS QA 2.0</div><h1>'+esc(t('portfolio'))+'</h1><div class="metrics">'+metric(data.length,'reports')+metric(data.reduce((n,c)=>n+c.products.length,0),'runs')+metric(data.flatMap(c=>c.products).reduce((n,p)=>n+p.checks.length,0),'checks')+'</div><div class="filters"><input id="search" type="search" placeholder="'+esc(t('search'))+'" aria-label="'+esc(t('search'))+'"><select id="filter" aria-label="'+esc(t('category'))+'"><option value="">'+esc(t('all'))+'</option><option value="web">'+esc(t('functional'))+'</option><option value="design">'+esc(t('design'))+'</option></select></div><div class="cards">'+data.map(c=>'<article class="card" data-kind="'+(c.products.length?'web':'design')+'" data-name="'+esc(c.name.toLowerCase())+'"><p class="eyebrow">'+esc(lang==='en'?c.category:t(c.products.length?'functional':'design'))+'</p><h2>'+esc(c.name)+'</h2><p>'+f(c.id)+'</p><p class="muted">'+caseDate(c) || esc(t('design'))+'</p><div class="actions"><a href="'+esc(c.id+'/index.html')+'">'+esc(t('open'))+' ↗</a><a href="../'+esc(c.casePath)+'">'+esc(t('case'))+'</a></div></article>').join('')+'</div><p id="empty" hidden>'+esc(t('noResults'))+'</p></main>';
   }
   function render() {
     document.documentElement.lang=lang;
