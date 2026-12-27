@@ -48,7 +48,7 @@ function renderProjectLinks(links, label, lang) {
 
 function renderCase() {
   const id = new URLSearchParams(location.search).get("id");
-  const base = productCases[id];
+  const base = id === "vrohy" ? null : productCases[id];
   const lang = localStorage.getItem("yana-ellis-language") || "en";
   const ui = caseUi[lang] || caseUi.en;
   if (!base) {
