@@ -29,4 +29,4 @@ f:["$","article",null,{"className":"bg-[#071625] text-white","children":[["$","$
 15:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
 1e:I[7544,["/projects/pelagea/_next/static/chunks/2bvgpk5pwpv47.js","/projects/pelagea/_next/static/chunks/2gwu44sgqpjcp.js","/projects/pelagea/_next/static/chunks/265wpt7z1okgp.js"],"IconMark"]
 12:null
-17:[["$","title","0",{"children":"The Ethics of Private Depth | Pelagea"}],["$","meta","1",{"name":"description","content":"A fictional look at permits, research partnerships and the difference between ownership and stewardship."}],["$","link","2",{"rel":"icon","href":"/projects/pelagea/favicon.ico?favicon.2vob68tjqpejf.ico","sizes":"256x256","type":"image/x-icon"}],["$","$L1e","3",{}]]
+17:[["$","title","0",{"children":"The Ethics of Private Depth | Pelagea"}],["$","meta","1",{"name":"description","content":"A fictional look at permits, research partnerships and the difference between ownership and stewardship."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?v=ellis-logo-1","sizes":"256x256","type":"image/x-icon"}],["$","$L1e","3",{}]]
