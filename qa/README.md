@@ -41,3 +41,7 @@ as an expected failure until the issue is fixed. An unexpected pass signals
 that the expectation should be reviewed. The colour interaction source is in
 tests/portfolio.spec.cjs. Network observations are limited by the read-only
 audit policy, which blocked a Cloudflare challenge XHR during the retest.
+
+Portfolio cards show when the case file or case identifier first entered the
+portfolio repository, based on the Git commit date. Each report links to that
+commit. QA run dates remain the recorded execution dates in the report summary.

@@ -33,6 +33,12 @@
   };
   const langOrder = ['en','uk','pl','ru','de'];
   const r = key => window.QA_REVIEW(key,lang);
+  const dateLabel = value => {
+    if(!value)return '—';
+    const date=new Date(value+'T12:00:00Z');
+    return Number.isNaN(date.getTime())?esc(value):new Intl.DateTimeFormat(lang,{year:'numeric',month:'short',day:'numeric',timeZone:'UTC'}).format(date);
+  };
+  const caseDate = c => c.portfolioAdded ? esc(r('caseAdded'))+' · '+esc(dateLabel(c.portfolioAdded.date)) : '';
   const fmt = (key,value) => {
     if(typeof value!=='number') return esc(value??'—');
     if(key==='cumulative-layout-shift') return value.toFixed(3);
@@ -125,12 +131,12 @@
     const confirmed=ps.reduce((n,p)=>n+(p.bugs||[]).length,0);
     const dates=ps.map(p=>p.date).filter(Boolean);
     let body='<header class="top"><a class="brand" href="../index.html">E / '+esc(t('portfolio'))+'</a><div class="tools">'+languageSelect()+'<button id="print">'+esc(t('print'))+'</button></div></header>';
-    body+='<main class="page"><div class="eyebrow">ELLIS QA 2.0 · '+esc(t('report'))+' · v1.0</div><h1>'+esc(c.name)+'</h1><p class="lead">'+esc(overview[c.id]?.[langOrder.indexOf(lang)]||f(c.id))+'</p><div class="actions"><a href="'+esc(caseHref(c))+'">← '+esc(t('case'))+'</a><a href="../index.html">'+esc(t('portfolio'))+' ↗</a></div>';
+    body+='<main class="page"><div class="eyebrow">ELLIS QA 2.0 · '+esc(t('report'))+' · v1.0</div><h1>'+esc(c.name)+'</h1><p class="lead">'+esc(overview[c.id]?.[langOrder.indexOf(lang)]||f(c.id))+'</p>'+(c.portfolioAdded?'<p class="muted">'+caseDate(c)+' · <a href="https://github.com/yanyoellis/Yana-Ellis/commit/'+esc(c.portfolioAdded.commit)+'">Git '+esc(c.portfolioAdded.commit.slice(0,7))+'</a></p>':'')+'<div class="actions"><a href="'+esc(caseHref(c))+'">← '+esc(t('case'))+'</a><a href="../index.html">'+esc(t('portfolio'))+' ↗</a></div>';
     if(!ps.length) {
       body+=section('scope','scope','<p>'+f(c.id)+'</p><p>'+esc(t('designText'))+'</p>')+section('design','design','<p>'+esc(designReview[c.id]?.[langOrder.indexOf(lang)]||'')+'</p>')+section('limits','limits','<p>'+esc(t('designNeed'))+'</p>');
       return body+'</main>';
     }
-    body+=section('summary','summary','<div class="metrics">'+metric(ps.length,'runs')+metric(checks.length,'checks')+metric(funcs.length,'scenarios')+metric(finds.length,'findings')+metric(confirmed,'confirmed')+metric(warnings,'warnings')+'</div><p class="muted">'+esc(dates.join(' · '))+'</p>');
+    body+=section('summary','summary','<div class="metrics">'+metric(ps.length,'runs')+metric(checks.length,'checks')+metric(funcs.length,'scenarios')+metric(finds.length,'findings')+metric(confirmed,'confirmed')+metric(warnings,'warnings')+'</div><p class="muted">'+esc(t('date'))+' · '+esc(dates.map(dateLabel).join(' · '))+'</p>');
     body+='<div class="summary-notes"><p>'+f(c.id)+' · '+esc(t('scopeText'))+'</p>'+
       '<p>'+esc(r('scenario'))+' · '+esc(t('passed'))+' '+funcs.filter(x=>x.status==='Passed').length+' / '+funcs.length+'</p>'+
       '<p>'+esc(r('runNote'))+' '+esc(r('findingsNote'))+'</p><p>'+esc(r('confirmedNote'))+'</p></div>';
@@ -184,7 +190,7 @@
     return body;
   }
   function portfolio() {
-    return '<header class="top"><span class="brand">E / ELLIS QA</span>'+languageSelect()+'</header><main class="page"><div class="eyebrow">ELLIS QA 2.0</div><h1>'+esc(t('portfolio'))+'</h1><div class="metrics">'+metric(data.length,'report')+metric(data.reduce((n,c)=>n+c.products.length,0),'runs')+metric(data.flatMap(c=>c.products).reduce((n,p)=>n+p.checks.length,0),'checks')+'</div><div class="filters"><input id="search" type="search" placeholder="'+esc(t('search'))+'" aria-label="'+esc(t('search'))+'"><select id="filter" aria-label="'+esc(t('category'))+'"><option value="">'+esc(t('all'))+'</option><option value="web">'+esc(t('functional'))+'</option><option value="design">'+esc(t('design'))+'</option></select></div><div class="cards">'+data.map(c=>'<article class="card" data-kind="'+(c.products.length?'web':'design')+'" data-name="'+esc(c.name.toLowerCase())+'"><p class="eyebrow">'+esc(lang==='en'?c.category:t(c.products.length?'functional':'design'))+'</p><h2>'+esc(c.name)+'</h2><p>'+f(c.id)+'</p><p class="muted">'+esc(c.products[0]?.date || t('design'))+'</p><div class="actions"><a href="'+esc(c.id+'/index.html')+'">'+esc(t('open'))+' ↗</a><a href="../'+esc(c.casePath)+'">'+esc(t('case'))+'</a></div></article>').join('')+'</div><p id="empty" hidden>'+esc(t('noResults'))+'</p></main>';
+    return '<header class="top"><span class="brand">E / ELLIS QA</span>'+languageSelect()+'</header><main class="page"><div class="eyebrow">ELLIS QA 2.0</div><h1>'+esc(t('portfolio'))+'</h1><div class="metrics">'+metric(data.length,'report')+metric(data.reduce((n,c)=>n+c.products.length,0),'runs')+metric(data.flatMap(c=>c.products).reduce((n,p)=>n+p.checks.length,0),'checks')+'</div><div class="filters"><input id="search" type="search" placeholder="'+esc(t('search'))+'" aria-label="'+esc(t('search'))+'"><select id="filter" aria-label="'+esc(t('category'))+'"><option value="">'+esc(t('all'))+'</option><option value="web">'+esc(t('functional'))+'</option><option value="design">'+esc(t('design'))+'</option></select></div><div class="cards">'+data.map(c=>'<article class="card" data-kind="'+(c.products.length?'web':'design')+'" data-name="'+esc(c.name.toLowerCase())+'"><p class="eyebrow">'+esc(lang==='en'?c.category:t(c.products.length?'functional':'design'))+'</p><h2>'+esc(c.name)+'</h2><p>'+f(c.id)+'</p><p class="muted">'+caseDate(c) || esc(t('design'))+'</p><div class="actions"><a href="'+esc(c.id+'/index.html')+'">'+esc(t('open'))+' ↗</a><a href="../'+esc(c.casePath)+'">'+esc(t('case'))+'</a></div></article>').join('')+'</div><p id="empty" hidden>'+esc(t('noResults'))+'</p></main>';
   }
   function render() {
     document.documentElement.lang=lang;
